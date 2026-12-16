@@ -13,7 +13,7 @@
 .qr-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(10, 12, 18, 0);
+  background-color: rgba(26, 29, 38, 0);
   -webkit-backdrop-filter: blur(0px);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
@@ -22,13 +22,13 @@
   transition-behavior: allow-discrete;
 }
 .qr-dialog[open]::backdrop {
-  background-color: rgba(10, 12, 18, 0.72);
+  background-color: rgba(26, 29, 38, 0.75);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 @starting-style {
   .qr-dialog[open]::backdrop {
-    background-color: rgba(10, 12, 18, 0);
+    background-color: rgba(26, 29, 38, 0);
     backdrop-filter: blur(0px);
   }
 }
