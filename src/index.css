@@ -7,3 +7,79 @@
     @apply bg-cream-50;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Diálogo del código QR (página /enlaces)                              */
+/* ------------------------------------------------------------------ */
+
+/* Evita que el scroll dentro del diálogo o sobre el fondo mueva la página */
+.qr-dialog:modal {
+  overscroll-behavior: contain;
+}
+.qr-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(10, 12, 18, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.35s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+.qr-dialog[open]::backdrop {
+  background-color: rgba(10, 12, 18, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@starting-style {
+  .qr-dialog[open]::backdrop {
+    background-color: rgba(10, 12, 18, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Estado cerrado / salida */
+.qr-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+/* Estado abierto */
+.qr-dialog[open] {
+  opacity: 1;
+}
+@starting-style {
+  .qr-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qr-dialog {
+    transform: translateY(16px) scale(0.94);
+  }
+  .qr-dialog[open] {
+    transform: none;
+  }
+  @starting-style {
+    .qr-dialog[open] {
+      transform: translateY(16px) scale(0.94);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-dialog,
+  .qr-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Línea de "escaneo" sobre la miniatura del QR */
+@keyframes qrscan {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  10%, 90% { opacity: 1; }
+  50% { transform: translateY(7rem); }
+}
