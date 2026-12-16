@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -6,15 +6,19 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Download,
+  Expand,
   Globe,
   Mail,
   MapPin,
   MessageCircle,
   Navigation,
   Phone,
+  QrCode,
   Share2,
   ShieldCheck,
   UserPlus,
+  X,
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -34,6 +38,7 @@ const WHATSAPP = {
   href: 'https://wa.me/525535595010?text=' + encodeURIComponent('Hola, quisiera información sobre un trámite notarial.'),
 };
 const MAIN_EMAIL = 'contacto@notaria36cdmx.com';
+const QR = { svg: '/qr/qr-enlaces.svg', png: '/qr/qr-enlaces.png', label: 'not36v2.vercel.app/enlaces' };
 
 const DIRECTORY = [
   { initials: 'JFCP', name: 'Jorge F. Caraza Pinto', role: 'Notario', email: 'jcaraza@notaria36cdmx.com' },
@@ -187,6 +192,30 @@ const LinksPage: React.FC = () => {
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const reduce = useReducedMotion();
+  const qrDialog = useRef<HTMLDialogElement>(null);
+
+  // Cerrar al tocar fuera del diálogo en navegadores sin soporte de closedby
+  useEffect(() => {
+    const dialog = qrDialog.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+    const outside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    const down = (e: PointerEvent) => {
+      pressedOutside = outside(e);
+    };
+    const up = (e: PointerEvent) => {
+      if (pressedOutside && outside(e)) dialog.close();
+    };
+    dialog.addEventListener('pointerdown', down);
+    dialog.addEventListener('pointerup', up);
+    return () => {
+      dialog.removeEventListener('pointerdown', down);
+      dialog.removeEventListener('pointerup', up);
+    };
+  }, []);
 
   useEffect(() => {
     const prev = document.title;
@@ -454,8 +483,37 @@ const LinksPage: React.FC = () => {
           </motion.div>
         </nav>
 
+        {/* Código QR */}
+        <motion.section {...fadeUp(7)} aria-label="Código QR" className="mt-8">
+          <button
+            type="button"
+            onClick={() => qrDialog.current?.showModal()}
+            className="group relative flex w-full items-center gap-5 overflow-hidden rounded-3xl bg-gradient-to-br from-cream-50 to-cream-200 p-4 pr-5 text-left text-primary-900 shadow-2xl shadow-black/40 ring-1 ring-white/40 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-300"
+          >
+            <span className="relative flex-shrink-0 rounded-2xl bg-white p-2 shadow-md ring-1 ring-primary-900/5">
+              <img src={QR.svg} alt="" width={112} height={112} className="h-28 w-28" />
+              {!reduce && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-2 top-2 h-0.5 rounded-full bg-accent-500/70 shadow-[0_0_12px_2px_rgba(102,135,97,0.55)] animate-[qrscan_3.2s_ease-in-out_infinite]"
+                />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-700">
+                <QrCode className="h-3.5 w-3.5" /> Código QR
+              </span>
+              <span className="mt-1.5 block font-heading text-lg font-semibold leading-snug">Comparta este contacto</span>
+              <span className="mt-1 block text-sm leading-snug text-primary-600">Muéstrelo para que otra persona lo escanee.</span>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700 transition-colors group-hover:text-accent-900">
+                <Expand className="h-4 w-4" /> Ampliar
+              </span>
+            </span>
+          </button>
+        </motion.section>
+
         {/* Acciones */}
-        <motion.div {...fadeUp(7)} className="mt-8 grid grid-cols-2 gap-3">
+        <motion.div {...fadeUp(8)} className="mt-4 grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={saveContact}
@@ -472,10 +530,57 @@ const LinksPage: React.FC = () => {
           </button>
         </motion.div>
 
-        <motion.footer {...fadeUp(8)} className="mt-auto pt-12 text-center text-xs text-primary-400">
+        <motion.footer {...fadeUp(9)} className="mt-auto pt-12 text-center text-xs text-primary-400">
           © {new Date().getFullYear()} Notaría 36 CDMX · Todos los derechos reservados
         </motion.footer>
       </main>
+
+      {/* Diálogo con el QR ampliado */}
+      <dialog
+        ref={qrDialog}
+        {...{ closedby: 'any' }}
+        aria-labelledby="qr-title"
+        className="qr-dialog m-auto w-[min(92vw,24rem)] overflow-visible rounded-[2rem] bg-cream-50 p-0 text-primary-900 shadow-2xl shadow-black/50"
+      >
+        <div className="relative px-6 pb-6 pt-7 text-center">
+          <form method="dialog" className="absolute right-3 top-3">
+            <button
+              type="submit"
+              aria-label="Cerrar"
+              className="grid h-10 w-10 place-items-center rounded-full text-primary-500 transition hover:bg-primary-900/5 hover:text-primary-900"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </form>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-700">Notaría 36 · CDMX</p>
+          <h1 id="qr-title" className="mt-1.5 font-heading text-2xl font-semibold">
+            Escanee para contactarnos
+          </h1>
+          <div className="mx-auto mt-5 w-full max-w-[17rem] rounded-3xl bg-white p-4 shadow-lg ring-1 ring-primary-900/5">
+            <img src={QR.svg} alt={`Código QR que abre ${QR.label}`} className="aspect-square w-full" />
+          </div>
+          <p className="mt-4 text-sm text-primary-500">{QR.label}</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <a
+              href={QR.png}
+              download="QR-Notaria36-CDMX.png"
+              className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary-900 px-3 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-900/20 transition hover:bg-primary-800 active:scale-[0.97]"
+            >
+              <Download className="h-4 w-4" /> Descargar
+            </a>
+            <form method="dialog">
+              <button
+                type="submit"
+                // atributo nativo: showModal() enfoca este botón al abrir
+                ref={(el) => el?.setAttribute('autofocus', '')}
+                className="w-full whitespace-nowrap rounded-full bg-white px-3 py-3 text-sm font-semibold text-primary-900 ring-1 ring-primary-900/15 transition hover:bg-cream-100 active:scale-[0.97]"
+              >
+                Listo
+              </button>
+            </form>
+          </div>
+        </div>
+      </dialog>
 
       {/* Aviso flotante */}
       <AnimatePresence>
