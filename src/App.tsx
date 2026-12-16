@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import Hero from './components/sections/Hero';
@@ -11,6 +11,9 @@ import Contact from './components/sections/Contact';
 import NotaryCV from './components/pages/NotaryCV';
 import PrivacyPolicy from './components/pages/PrivacyPolicy';
 import WhatsAppButton from './components/ui/WhatsAppButton';
+import LinksPage from './components/pages/LinksPage';
+
+const LINKS_PATHS = ['/enlaces', '/links'];
 
 const HomePage = () => {
   useEffect(() => {
@@ -44,22 +47,34 @@ const HomePage = () => {
     </>
   );
 };
-function App() {
+const Layout = () => {
+  const { pathname } = useLocation();
+
+  // Página de enlaces de contacto: pantalla independiente, sin encabezado ni pie
+  if (LINKS_PATHS.includes(pathname.replace(/\/$/, ''))) {
+    return <LinksPage />;
+  }
 
   return (
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-grow">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/notario" element={<NotaryCV />} />
+          <Route path="/aviso-de-privacidad" element={<PrivacyPolicy />} />
+        </Routes>
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </div>
+  );
+};
+
+function App() {
+  return (
     <Router>
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/notario" element={<NotaryCV />} />
-            <Route path="/aviso-de-privacidad" element={<PrivacyPolicy />} />
-          </Routes>
-        </main>
-        <Footer />
-        <WhatsAppButton />
-      </div>
+      <Layout />
     </Router>
   );
 }
